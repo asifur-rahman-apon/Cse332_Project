@@ -88,12 +88,12 @@ def encode_i_type(instruction, rd, immediate):
     rd_binary = REGISTERS[rd]
 
     
-    if instruction in ["ADDI", "LW", "SW"]:
+    if instruction == "ADDI":
         if immediate < -4 or immediate > 3:
-            raise ValueError(instruction + " immediate must be between -4 and 3")
-
-    if instruction in ["LW", "SW"] and immediate < 0:
-        raise ValueError(instruction + " offset must be non-negative")
+            raise ValueError("ADDI immediate must be between -4 and 3")
+    elif instruction in ["LW", "SW"]:
+        if immediate < 0 or immediate > 3:
+            raise ValueError(instruction + " offset must be between 0 and 3")
 
     
     immediate_binary = format(immediate & 0b111, "03b")
@@ -204,8 +204,11 @@ def assemble_line(line, address, labels):
 
     elif fmt == "R1":
 
-        if len(operands) != 1:
+        if len(operands) == 0:
             raise ValueError(instruction + " needs one register")
+
+        if len(operands) > 1 or len(operands[0].split()) > 1:
+            raise ValueError(instruction + " takes only one register")
 
         rd = operands[0]
 
@@ -231,9 +234,13 @@ def assemble_line(line, address, labels):
         if rd not in REGISTERS:
             raise ValueError("Invalid register")
 
-        binary = encode_i_type(
-            instruction, rd, int(immediate)
-        )
+        try:
+            immediate_value = int(immediate)
+        except ValueError:
+            field = "immediate" if instruction == "ADDI" else "offset"
+            raise ValueError(instruction + " " + field + " must be an integer")
+
+        binary = encode_i_type(instruction, rd, immediate_value)
 
     elif fmt == "B":
 
