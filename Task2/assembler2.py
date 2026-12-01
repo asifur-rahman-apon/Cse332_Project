@@ -92,8 +92,8 @@ def encode_i_type(instruction, rd, immediate):
         if immediate < -4 or immediate > 3:
             raise ValueError("ADDI immediate must be between -4 and 3")
     elif instruction in ["LW", "SW"]:
-        if immediate < 0 or immediate > 3:
-            raise ValueError(instruction + " offset must be between 0 and 3")
+        if immediate < 0 or immediate > 7:
+            raise ValueError(instruction + " offset must be between 0 and 7")
 
     
     immediate_binary = format(immediate & 0b111, "03b")
