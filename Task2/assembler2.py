@@ -240,6 +240,9 @@ def assemble_line(line, address, labels):
             field = "immediate" if instruction == "ADDI" else "offset"
             raise ValueError(instruction + " " + field + " must be an integer")
 
+        if instruction == "LW" and rd == "R7":
+            raise ValueError("LW destination cannot be R7; R7 contains the base address for LW")
+
         binary = encode_i_type(instruction, rd, immediate_value)
 
     elif fmt == "B":
